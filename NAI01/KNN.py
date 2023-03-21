@@ -9,11 +9,11 @@ def read_file(file_name):
 
     return lines
 
-train_data_filename=r"data\iris.data"
-test_data_filename=r"data\iris.test.data"
+train_data_filename=r"NAI01\data\iris.data"
+test_data_filename=r"NAI01\data\iris.test.data"
 
-train_data_filename=r"data\wdbc.data"
-test_data_filename=r"data\wdbc.test.data"
+# train_data_filename=r"NAI01\data\wdbc.data"
+# test_data_filename=r"NAI01\data\wdbc.test.data"
 
 # train_data = read_file(r"iris.data")
 train_data = read_file(train_data_filename)
@@ -94,7 +94,7 @@ if (check_data(train_data)):
     # Interactive mode
     value = ""
     while(True):
-        print("Enter k value, positive integer value representing count of nearest neighbours and observation represented by dimentions separated by comma. For example 3 for k and 5.7,2.9,4.2,1.3 for observation.")
+        print("Enter k value, positive integer value representing count of nearest neighbours and observation represented by dimentions separated by comma.")
         
         # Input
         try:
