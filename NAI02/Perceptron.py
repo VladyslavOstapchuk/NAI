@@ -69,8 +69,6 @@ for label in labels:
     net_label_table[label] = label_index
     label_index=label_index+1
 
-(f"{list(net_label_table.keys())[list(net_label_table.values()).index(0)]}")
-
 if len(labels) > 2:
     print("There are more than two types of objects in train data set!!!")
 

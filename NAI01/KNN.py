@@ -12,8 +12,8 @@ def read_file(file_name):
 train_data_filename=r"NAI01\data\iris.data"
 test_data_filename=r"NAI01\data\iris.test.data"
 
-# train_data_filename=r"NAI01\data\wdbc.data"
-# test_data_filename=r"NAI01\data\wdbc.test.data"
+train_data_filename=r"NAI01\data\wdbc.data"
+test_data_filename=r"NAI01\data\wdbc.test.data"
 
 # train_data = read_file(r"iris.data")
 train_data = read_file(train_data_filename)
