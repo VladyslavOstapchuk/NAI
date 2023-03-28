@@ -75,10 +75,27 @@ if len(labels) > 2:
     print("There are more than two types of objects in train data set!!!")
 
 # Alpha and Teta input
-# alpha = ask_for_value("alpha")
-# iterations = ask_for_value("number of iterations")
-alpha = 0.01
-iterations = 1000
+while(True):
+    while(True):
+        alpha = ask_for_value("alpha")
+        try:
+            alpha = float(alpha)
+            break
+        except:
+            print("Alpha must be numerical value greater than 0")
+        
+    while(True):
+        iterations = ask_for_value("max number of iterations")
+        try:
+            iterations = int(iterations)
+            break
+        except:
+            print("Number of iterations must be integer numerical value greater than 0")
+
+    if (float(alpha) > 0 and iterations > 0):
+        break
+    else:
+        print("Alpha and max number of iterations must be positive value")
 
 # Perceptron algorithm functions
 
@@ -89,6 +106,7 @@ def unipolar_fun(x):
     
     return 0
 
+# Delta functnions 
 def delta_vector(v, d, y):
     return [wi + vi for wi, vi in zip(w,np.dot(v,alpha*(d - y)))]
 
@@ -107,9 +125,9 @@ def accuracy_test():
                   
                 if tmp1 == tmp2:    
                     well_classified=well_classified+1
-                    print("classified",tmp1, "is actually", tmp2)
-                else:
-                    print("    classified",tmp1, "is actually", tmp2, "!")
+                #     print("classified",tmp1, "is actually", tmp2)
+                # else:
+                #     print("    classified",tmp1, "is actually", tmp2, "!")
             
             if well_classified > test_data_len:
                 # print(f"{test_data_len} of {well_classified} are well classified for {k}")
@@ -127,8 +145,17 @@ def accuracy_test():
 # Random generated values for W and teta
 w = np.random.uniform(0, 1, size=dimention-1)
 teta = random.uniform(0,1)
+accuracy_bound = 0.95
 
-# Perceptron is learned to classify Iris-versicolor
+# Classification function
+def classify(v):
+    fun_res = unipolar_fun(np.dot(w,v)-teta)
+    class_res = list(net_label_table.keys())[list(net_label_table.values()).index(fun_res)]
+    # print(f"{v} is {class_res}, f(net)={fun_res}")
+    
+    return fun_res, class_res
+
+# Perceptron learn function
 def learn():
     for i in range(1,iterations):     
         for line in train_data:
@@ -144,19 +171,29 @@ def learn():
             teta = delta_teta(teta,d,y)
         
         accuracy = accuracy_test()
-        print(f"Accuracy of era {i} is {accuracy:1.3f}%,  w = {w}, teta = {teta}")
+        print(f"Accuracy of era {i} ~ {accuracy:1.3f}%,  w = {w}, teta ~ {teta:1.2f}")
 
-        if accuracy > 0.9:
+        if accuracy > accuracy_bound:
             break
     
-    print(f"Learning is complete. Current w = {w}, teta = {teta}, Accuracy = {accuracy}")
-
-def classify(v):
-    fun_res = unipolar_fun(np.dot(w,v)-teta)
-    class_res = list(net_label_table.keys())[list(net_label_table.values()).index(fun_res)]
-    # print(f"{v} is {class_res}, f(net)={fun_res}")
-    
-    return fun_res, class_res
+    print(f"\nLearning is complete for alpha = {alpha}, iterations = {iterations}. Current w = {w}, teta ~ {teta:1.2f}, Accuracy ~ {accuracy:1.3f}%\n")
 
 learn()
 
+while(True):
+    x = ask_for_value("Enter data separeted by coma or 'q' to quit")
+    
+    if x == "q":
+        break
+    else:
+        try:
+            x = convert_to_vector(x)
+            
+            if len(x) != dimention-1:
+                raise Exception("Incorrect data format. Test data attributes and classified data attributes numbers are different. Please, try again...")
+
+            res = classify(x)
+            print(f"{x} is classified as {res[1]}, f(net) = {res[0]}")    
+
+        except Exception as e:
+            print(e)
