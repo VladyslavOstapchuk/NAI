@@ -24,6 +24,7 @@ def convert_to_vector(line):
     for letter in string.ascii_lowercase:
         res.append(line.count(letter)) 
 
+    #Vector normalization
     return normalize_vector(res)
 
 def convert_data(data):
@@ -90,6 +91,7 @@ train_data = convert_data(read_file(train_data_filename))
 test_data = convert_data(read_file(test_data_filename))
 dimention = len(train_data[0][1])
 
+# TODO Move to UI
 iterations = 70
 accuracy_bound = 0.99
 alpha = 0.7
@@ -99,12 +101,15 @@ class Perceptron:
         # Random generated values for W and teta
         self.w = np.random.uniform(0, 1, size=dimention)
         self.teta = random.uniform(0,1)
+        
+        # Data from user
         self.iterations = iterations
         self.train_data = train_data
         self.accuracy_bound = accuracy_bound
         self.alpha = alpha
         self.class_name = class_name
 
+        # Learning
         self.learn(iterations)
 
     # Activation functions
@@ -139,20 +144,24 @@ class Perceptron:
     def learn(self, iterations):        
         for i in range(1,iterations):     
             for line in train_data:
+                # Classified vector
                 x = line[1]
+                # net
                 y = Perceptron.classify(self,x)
                 
+                # Expected net value
                 if line[0] == self.class_name:
                     d = 1
                 else:
                     d = 0
 
+                # Learning
                 self.w = Perceptron.delta_vector(self,x,d,y)
                 self.teta = Perceptron.delta_teta(self.teta,d,y)
             
+            # Accuracy check
             accuracy = Perceptron.accuracy_test(self)
             # print(f"\nAccuracy of era {i} ~ {accuracy:1.3f}%,  w = {self.w}, teta ~ {self.teta:1.2f}")
-
             if accuracy > self.accuracy_bound:
                 break
 
@@ -160,37 +169,35 @@ class Perceptron:
 
     # Learning and classification
     def accuracy_test(self):
-            try:
-                test_data_len = len(test_data)
-                well_classified = 0
+        try:
+            test_data_len = len(test_data)
+            well_classified = 0
 
-                for line in test_data:
-                    tmp1 = Perceptron.classify(self,line[1])
-                    tmp2 = line[0]
-                    
-                    if (tmp1 == 1 and tmp2 == self.class_name) or (tmp1 != 1 and tmp2 != self.class_name):    
-                        well_classified=well_classified+1
-                        # print("classified as",tmp2, "is actually", self.class_name)
+            for line in test_data:
+                tmp1 = Perceptron.classify(self,line[1])
+                tmp2 = line[0]
+                
+                if (tmp1 == 1 and tmp2 == self.class_name) or (tmp1 != 1 and tmp2 != self.class_name):    
+                    well_classified=well_classified+1
+                    # print("classified as",tmp2, "is actually", self.class_name)
                     # else:
                     #     print("    classified as",tmp2, "is actually", self.class_name, "!")
+            
+            if well_classified > test_data_len:
+                res = test_data_len/well_classified
+            else:
+                res = well_classified/test_data_len
+            return res 
+        except Exception as e:
+            print("\nError occured during the classification:\n")
+            print(e)
                 
-                if well_classified > test_data_len:
-                    res = test_data_len/well_classified
-                else:
-                    res = well_classified/test_data_len
-                return res 
-            except Exception as e:
-                print("\nError occured during the classification:\n")
-                print(e)
-                
-    
     # To string
     def __str__(self):
-        return f"w = {self.w} teta = {self.teta} "
+        return f"name = {self.class_name}, alpha = {self.alpha}, w = {self.w}, teta = {self.teta}, accuracy bound = {self.accuracy_bound} "
 
 # Class names
 labels = set()
-
 for line in train_data:
     labels.add(line[0])
 
@@ -202,39 +209,37 @@ for label in labels:
 def classify(text):
     return max(perceptrons.items(), key=lambda x: x[1].classify(convert_to_vector(text)))[0]
 
-classify("Borowiec Stary – dawna gromada, czyli najmniejsza jednostka podziału terytorialnego Polskiej Rzeczypospolitej Ludowej w latach 1954–1972. Gromady, z gromadzkimi radami narodowymi (GRN) jako organami władzy najniższego stopnia na wsi, funkcjonowały od reformy reorganizującej administrację wiejską przeprowadzonej jesienią 1954 do momentu ich zniesienia z dniem 1 stycznia 1973, tym samym wypierając organizację gminną w latach 1954–1972. Gromadę Borowiec Stary z siedzibą GRN w Borowcu Starym (w obecnym brzmieniu Stary Borowiec) utworzono – jako jedną z 8759 gromad na obszarze Polski – w powiecie konińskim w woj. poznańskim, na mocy uchwały nr 25/54 WRN w Poznaniu z dnia 5 października 1954. W skład jednostki weszły obszary dotychczasowych gromad Borowiec Nowy, Borowiec Stary, Ciświca Stara, Konary i Zaguźnica oraz miejscowość Huta Stara z dotychczasowej gromady Junno ze zniesionej gminy Grodziec w tymże powiecie. Dla gromady ustalono 13 członków gromadzkiej rady narodowej. Gromadę zniesiono 1 stycznia 1959, a jej obszar włączono do gromady Grodziec w tymże powiecie")
-
 def accuracy_test():
     with open(test_data_filename, encoding="utf8") as file:
         lines = file.readlines()
-        for line in lines:
-            try:
-                test_data_len = len(lines)
-                well_classified = 0
+        try:
+            test_data_len = len(lines)
+            well_classified = 0
 
-                for line in lines:
-                    line = line.split(",",1)
+            for line in lines:
+                line = line.split(",",1)
+                  
+                tmp1 = classify(line[1])
+                tmp2 = line[0]
                     
-                    tmp1 = classify(line[1])
-                    tmp2 = line[0]
-                    
-                    if tmp1 == tmp2:    
-                        well_classified=well_classified+1
-                        print("classified",tmp1, "is actually", tmp2)
-                    else:
-                        print("    classified",tmp1, "is actually", tmp2, "!")
-                
-                if well_classified > test_data_len:
-                    # print(f"{test_data_len} of {well_classified} are well classified for {k}")
-                    res = test_data_len/well_classified
+                if tmp1 == tmp2:    
+                    well_classified=well_classified+1
+                    print("classified",tmp1, "is actually", tmp2)
                 else:
-                    # print(f"\n{well_classified} of {test_data_len} are well classified for k={k}")
-                    res = well_classified/test_data_len
+                    print("    classified",tmp1, "is actually", tmp2, "!")
+                
+            if well_classified > test_data_len:
+                print(f"{test_data_len} of {well_classified} are well classified")
+                res = test_data_len/well_classified
+            else:
+                print(f"\n{well_classified} of {test_data_len} are well classified")
+                res = well_classified/test_data_len
                 
                 return res
             
-            except Exception as e:
-                print("\nError occured during the classification:\n")
-                print(e)
+        except Exception as e:
+            print("\nError occured during the classification:\n",e)
+            
+print(f"current accuracy is {accuracy_test()}")
 
-print(accuracy_test())
+classify("Borowiec Stary – dawna gromada, czyli najmniejsza jednostka podziału terytorialnego Polskiej Rzeczypospolitej Ludowej w latach 1954–1972. Gromady, z gromadzkimi radami narodowymi (GRN) jako organami władzy najniższego stopnia na wsi, funkcjonowały od reformy reorganizującej administrację wiejską przeprowadzonej jesienią 1954 do momentu ich zniesienia z dniem 1 stycznia 1973, tym samym wypierając organizację gminną w latach 1954–1972. Gromadę Borowiec Stary z siedzibą GRN w Borowcu Starym (w obecnym brzmieniu Stary Borowiec) utworzono – jako jedną z 8759 gromad na obszarze Polski – w powiecie konińskim w woj. poznańskim, na mocy uchwały nr 25/54 WRN w Poznaniu z dnia 5 października 1954. W skład jednostki weszły obszary dotychczasowych gromad Borowiec Nowy, Borowiec Stary, Ciświca Stara, Konary i Zaguźnica oraz miejscowość Huta Stara z dotychczasowej gromady Junno ze zniesionej gminy Grodziec w tymże powiecie. Dla gromady ustalono 13 członków gromadzkiej rady narodowej. Gromadę zniesiono 1 stycznia 1959, a jej obszar włączono do gromady Grodziec w tymże powiecie")
