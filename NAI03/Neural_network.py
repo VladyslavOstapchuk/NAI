@@ -1,11 +1,14 @@
 import string
 import numpy as np
 import random
-import matplotlib.pyplot as plt
+from termcolor import colored
 
 # Data preparation
 train_data_filename=r"NAI03\data\lang.train.csv"
 test_data_filename=r"NAI03\data\lang.test.csv"
+
+# train_data_filename=r"NAI03\data\my_test_data\lang.train.csv"
+# test_data_filename=r"NAI03\data\my_test_data\lang.test.csv"
 
 # Read data from file
 def read_file(file_name):
@@ -29,13 +32,20 @@ def convert_to_vector(line):
 
 def convert_data(data):
     res = []
+    l = 1
     for line in data:
-        line = line.split(",",1)
-        res.append([line[0], convert_to_vector(line[1])])
+        l+=1
+        try:
+            line = line.split(",",1)
 
+            if(line[0] == "" or line[1] == ""):
+                raise Exception()
+
+            res.append([line[0], convert_to_vector(line[1])])
+        except:
+            print(f"Line {l}. has wrong format. Use proper format: language,text ")
     return res
 
-# UI
 def ask_for_value(variable):
     while True:
         res = input(f"Please enter {variable}: ")
@@ -44,58 +54,42 @@ def ask_for_value(variable):
 
     return res 
 
-def ui():
-    # Alpha and max iterations input
-    while(True):
-        while(True):
-            alpha = ask_for_value("alpha")
-            try:
-                alpha = float(alpha)
-                break
-            except:
-                print("Alpha must be numerical value greater than 0")
-            
-        while(True):
-            iterations = ask_for_value("max number of iterations")
+train_data = convert_data(read_file(train_data_filename))
+test_data = convert_data(read_file(test_data_filename))
+
+dimention = len(train_data[0][1])
+
+while(True):
+            iterations = ask_for_value("number of iterations")
             try:
                 iterations = int(iterations)
                 break
             except:
                 print("Number of iterations must be integer numerical value greater than 0")
 
-        if (float(alpha) > 0 and iterations > 0):
-            break
-        else:
-            print("Alpha and max number of iterations must be positive value")
-        
-    # Manual text classification input
-    while(True):
-        x = ask_for_value("Enter data separeted by coma or 'q' to quit")
-        
-        if x == "q":
-            break
-        else:
+while(True):
+            alpha = ask_for_value("alpha")
             try:
-                x = convert_to_vector(x)
-                
-                if len(x) != dimention-1:
-                    raise Exception("Incorrect data format. Test data attributes and classified data attributes numbers are different. Please, try again...")
+                alpha = float(alpha)
+                break
+            except:
+                print("Alpha must be numerical value greater than 0")
 
-                res = classify(x)
-                print(f"{x} is classified as {res[1]}, f(net) = {res[0]}")    
+while(True):
+            accuracy_bound = ask_for_value("accuracy bound(%)")
+            try:
+                accuracy_bound = float(accuracy_bound)
+                if accuracy_bound > 100 or accuracy_bound <= 0:
+                    raise Exception
+                accuracy_bound /= 100
 
-            except Exception as e:
-                print(e)
+                break
+            except:
+                print("Accuracy_bound must be numerical value greater than 0 but less than 100")
 
-train_data = convert_data(read_file(train_data_filename))
-test_data = convert_data(read_file(test_data_filename))
-dimention = len(train_data[0][1])
+print()
 
-# TODO Move to UI
-iterations = 70
-accuracy_bound = 0.99
-alpha = 0.7
-
+# Perceprton
 class Perceptron:
     def __init__(self, train_data,accuracy_bound, class_name, iterations, dimention, alpha):
         # Random generated values for W and teta
@@ -165,7 +159,8 @@ class Perceptron:
             if accuracy > self.accuracy_bound:
                 break
 
-        print(f"\nLearning is complete for alpha = {self.alpha}, iterations = {iterations}. Current w = {self.w}, teta ~ {self.teta:1.2f}, Accuracy ~ {accuracy:1.3f}%\n")
+        # print(f"\nLearning is complete for alpha = {self.alpha}, iterations = {iterations}. Current w = {self.w}, teta ~ {self.teta:1.2f}, Accuracy ~ {accuracy:1.3f}%\n")
+        print(f"Learning is complete for alpha = {self.alpha}, iterations (era) = {i}/{iterations}, Accuracy ~ {accuracy:1.3f}%")
 
     # Learning and classification
     def accuracy_test(self):
@@ -207,7 +202,11 @@ for label in labels:
     perceptrons[label] = Perceptron(train_data, accuracy_bound, label, iterations, dimention, alpha)
 
 def classify(text):
-    return max(perceptrons.items(), key=lambda x: x[1].classify(convert_to_vector(text)))[0]
+    res =  max(perceptrons.items(), key=lambda x: x[1].classify(convert_to_vector(text)))[0]
+    if res == None:
+        return colored("It's hard to classify which language it is.","red")
+    
+    return res
 
 def accuracy_test():
     with open(test_data_filename, encoding="utf8") as file:
@@ -224,15 +223,15 @@ def accuracy_test():
                     
                 if tmp1 == tmp2:    
                     well_classified=well_classified+1
-                    print("classified",tmp1, "is actually", tmp2)
-                else:
-                    print("    classified",tmp1, "is actually", tmp2, "!")
+                #     print("classified",tmp1, "is actually", tmp2)
+                # else:
+                #     print("    classified",tmp1, "is actually", tmp2, "!")
                 
             if well_classified > test_data_len:
-                print(f"{test_data_len} of {well_classified} are well classified")
+                print(colored(f"{test_data_len} of {well_classified}", "green") ,"values from data set are well classified")
                 res = test_data_len/well_classified
             else:
-                print(f"\n{well_classified} of {test_data_len} are well classified")
+                print(colored(f"\n{well_classified} of {test_data_len}","green") ,"values from data set are well classified")
                 res = well_classified/test_data_len
                 
                 return res
@@ -240,6 +239,27 @@ def accuracy_test():
         except Exception as e:
             print("\nError occured during the classification:\n",e)
             
-print(f"current accuracy is {accuracy_test()}")
+print(f"\nCurrent accuracy is", colored(f"{accuracy_test()*100:1.2f}%","green"), "and able to classify languages listed below:\n")
 
-classify("Borowiec Stary – dawna gromada, czyli najmniejsza jednostka podziału terytorialnego Polskiej Rzeczypospolitej Ludowej w latach 1954–1972. Gromady, z gromadzkimi radami narodowymi (GRN) jako organami władzy najniższego stopnia na wsi, funkcjonowały od reformy reorganizującej administrację wiejską przeprowadzonej jesienią 1954 do momentu ich zniesienia z dniem 1 stycznia 1973, tym samym wypierając organizację gminną w latach 1954–1972. Gromadę Borowiec Stary z siedzibą GRN w Borowcu Starym (w obecnym brzmieniu Stary Borowiec) utworzono – jako jedną z 8759 gromad na obszarze Polski – w powiecie konińskim w woj. poznańskim, na mocy uchwały nr 25/54 WRN w Poznaniu z dnia 5 października 1954. W skład jednostki weszły obszary dotychczasowych gromad Borowiec Nowy, Borowiec Stary, Ciświca Stara, Konary i Zaguźnica oraz miejscowość Huta Stara z dotychczasowej gromady Junno ze zniesionej gminy Grodziec w tymże powiecie. Dla gromady ustalono 13 członków gromadzkiej rady narodowej. Gromadę zniesiono 1 stycznia 1959, a jej obszar włączono do gromady Grodziec w tymże powiecie")
+for perceptron in perceptrons:
+    print("*",perceptron)
+
+print()
+
+# Manual input of values to classify
+while(True):
+    x = ask_for_value("data separeted by coma or 'q' to quit")
+    
+    if x == "q":
+        break
+
+    else:
+        try:
+            if x.isnumeric() or x=="":
+                raise Exception("Wrong data format. Text value can't by empty or consist of only numeric characters")
+
+            res = classify(x)
+            print("\nEntered text is classified as", colored(res,"green"),"\n")    
+
+        except Exception as e:
+            print(e)
