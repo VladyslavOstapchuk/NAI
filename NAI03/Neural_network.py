@@ -136,7 +136,7 @@ class Perceptron:
 
     # Perceptron learn function
     def learn(self, iterations):        
-        for i in range(1,iterations):     
+        for i in range(iterations):     
             for line in train_data:
                 # Classified vector
                 x = line[1]
@@ -160,7 +160,7 @@ class Perceptron:
                 break
 
         # print(f"\nLearning is complete for alpha = {self.alpha}, iterations = {iterations}. Current w = {self.w}, teta ~ {self.teta:1.2f}, Accuracy ~ {accuracy:1.3f}%\n")
-        print(f"Learning is complete for alpha = {self.alpha}, iterations (era) = {i}/{iterations}, Accuracy ~ {accuracy:1.3f}%")
+        print(f"Learning of {self.class_name} perceprton is complete for alpha = {self.alpha}, iterations (era) = {i+1}/{iterations}, Accuracy ~", colored(f"{accuracy:1.3f}","green") + "%")
 
     # Learning and classification
     def accuracy_test(self):
