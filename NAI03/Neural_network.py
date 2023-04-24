@@ -116,7 +116,7 @@ class Perceptron:
     def linear_fun(x):
         return x
 
-    # Delta functnions 
+    # Delta functions 
     
     def delta_vector(self,v, d, y):
         return [wi + vi for wi, vi in zip(self.w,np.dot(v,self.alpha*(d - y)))]

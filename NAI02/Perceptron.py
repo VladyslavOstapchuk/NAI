@@ -174,7 +174,7 @@ def learn():
         if accuracy > accuracy_bound:
             break
     
-    print(f"\nLearning is complete for alpha = {alpha}, iterations = {iterations}. Current w = {w}, teta ~ {teta:1.2f}, Accuracy ~ {accuracy:1.3f}%\n")
+    print(f"\nLearning is complete for alpha = {alpha}, iterations = {i}/{iterations}. Current w = {w}, teta ~ {teta:1.2f}, Accuracy ~ {accuracy:1.3f}%\n")
 
 learn()
 
